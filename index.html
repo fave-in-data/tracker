@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favour's Application Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #1B3A6B;
+    --navy-light: #E8EEF7;
+    --bg: #F7F8FC;
+    --white: #FFFFFF;
+    --text: #1A1A2E;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --success: #059669;
+    --success-bg: #D1FAE5;
+    --warning: #D97706;
+    --warning-bg: #FEF3C7;
+    --danger: #DC2626;
+    --danger-bg: #FEE2E2;
+    --info: #2563EB;
+    --info-bg: #DBEAFE;
+    --purple: #7C3AED;
+    --purple-bg: #EDE9FE;
+    --gray-bg: #F3F4F6;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--navy); padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .header-left h1 { color: #fff; font-size: 20px; font-weight: 600; }
+  .header-left p { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .goal-chip { background: rgba(255,255,255,0.15); color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+
+  /* MAIN */
+  .main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 16px; }
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 600; color: var(--navy); }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--navy); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .toolbar input, .toolbar select { height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--white); color: var(--text); font-family: inherit; font-size: 13px; outline: none; }
+  .toolbar input { flex: 1; min-width: 180px; }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--navy); }
+  .btn { height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--white); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s; white-space: nowrap; }
+  .btn:hover { background: var(--gray-bg); }
+  .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-primary:hover { background: #15305a; }
+
+  /* ADD FORM */
+  .add-form { background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; display: none; }
+  .add-form.open { display: block; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-field label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-field input, .form-field select, .form-field textarea { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; outline: none; transition: border 0.15s; }
+  .form-field input:focus, .form-field select:focus { border-color: var(--navy); background: var(--white); }
+  .form-field textarea { height: 60px; padding: 8px 10px; resize: vertical; }
+  .form-actions { display: flex; gap: 8px; }
+
+  /* TABLE */
+  .table-card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 800px; }
+  thead th { padding: 11px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg); }
+  tbody td { padding: 12px 14px; font-size: 13px; vertical-align: middle; }
+  .company-name { font-weight: 600; color: var(--text); }
+  .role-name { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+  .platform-text { color: var(--text-muted); font-size: 12px; }
+  .date-text { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+  .salary-text { font-weight: 500; color: var(--success); font-size: 12px; }
+  .notes-text { color: var(--text-muted); font-size: 12px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-pending { background: var(--gray-bg); color: #374151; }
+  .badge-applied { background: var(--info-bg); color: var(--info); }
+  .badge-interview { background: var(--warning-bg); color: var(--warning); }
+  .badge-offer { background: var(--success-bg); color: var(--success); }
+  .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+  .badge-remote { background: var(--purple-bg); color: var(--purple); }
+  .badge-hybrid { background: var(--navy-light); color: var(--navy); }
+  .badge-onsite { background: #FEF3C7; color: #92400E; }
+
+  /* STATUS SELECT */
+  .status-select { font-size: 12px; padding: 3px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--white); color: var(--text); font-family: inherit; cursor: pointer; outline: none; }
+
+  /* ACTION BTNS */
+  .action-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.15s; }
+  .action-btn:hover { background: var(--gray-bg); color: var(--text); }
+  .action-btn.delete:hover { background: var(--danger-bg); color: var(--danger); }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+  .empty i { font-size: 40px; margin-bottom: 12px; display: block; color: var(--border); }
+  .empty h3 { font-size: 16px; color: var(--text); margin-bottom: 6px; }
+  .empty p { font-size: 13px; max-width: 320px; margin: 0 auto; }
+
+  /* FOLLOWUP HIGHLIGHT */
+  .followup-soon { color: var(--warning); font-weight: 600; }
+  .followup-overdue { color: var(--danger); font-weight: 600; }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .header { padding: 16px; }
+    .header-left h1 { font-size: 17px; }
+    .main { padding: 16px 12px; }
+    .stat-value { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Favour's Internship Tracker</h1>
+    <p>June 2026 — $1,000/month by August 16th</p>
+  </div>
+  <div class="header-right">
+    <span class="goal-chip" id="goal-chip">0 / 20 applied</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total applied</div>
+      <div class="stat-value" id="s-total">0</div>
+      <div class="progress-bar"><div class="progress-fill" id="s-progress" style="width:0%"></div></div>
+      <div class="stat-sub" id="s-progress-text">0% of June goal</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Interviews</div>
+      <div class="stat-value" id="s-interview">0</div>
+      <div class="stat-sub">🎯 keep going</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Offers</div>
+      <div class="stat-value" id="s-offer">0</div>
+      <div class="stat-sub">💰 target: 1+</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Awaiting reply</div>
+      <div class="stat-value" id="s-pending">0</div>
+      <div class="stat-sub">follow up!</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Search company or role..." oninput="render()" />
+    <select id="f-status" onchange="render()">
+      <option value="">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="applied">Applied</option>
+      <option value="interview">Interview</option>
+      <option value="offer">Offer</option>
+      <option value="rejected">Rejected</option>
+    </select>
+    <select id="f-type" onchange="render()">
+      <option value="">All types</option>
+      <option value="remote">Remote</option>
+      <option value="hybrid">Hybrid</option>
+      <option value="onsite">On-site</option>
+    </select>
+    <button class="btn btn-primary" onclick="toggleForm()">
+      <i class="fa-solid fa-plus"></i> Add application
+    </button>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="add-form" id="add-form">
+    <div class="form-grid">
+      <div class="form-field">
+        <label>Company *</label>
+        <input type="text" id="f-company" placeholder="e.g. MTN Nigeria" />
+      </div>
+      <div class="form-field">
+        <label>Role *</label>
+        <input type="text" id="f-role" placeholder="e.g. Data Analyst Intern" />
+      </div>
+      <div class="form-field">
+        <label>Platform</label>
+        <input type="text" id="f-platform" placeholder="LinkedIn, Indeed, etc." />
+      </div>
+      <div class="form-field">
+        <label>Date applied</label>
+        <input type="date" id="f-date" />
+      </div>
+      <div class="form-field">
+        <label>Status</label>
+        <select id="f-status-new">
+          <option value="applied">Applied</option>
+          <option value="pending">Pending</option>
+          <option value="interview">Interview</option>
+          <option value="offer">Offer</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Work type</label>
+        <select id="f-type-new">
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">On-site</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Salary / Stipend</label>
+        <input type="text" id="f-salary" placeholder="e.g. $1,000/mo" />
+      </div>
+      <div class="form-field">
+        <label>Follow-up date</label>
+        <input type="date" id="f-followup" />
+      </div>
+    </div>
+    <div class="form-field" style="margin-bottom:14px">
+      <label>Notes</label>
+      <input type="text" id="f-notes" placeholder="Contact, requirements, anything worth noting..." />
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="addApp()"><i class="fa-solid fa-check"></i> Save</button>
+      <button class="btn" onclick="toggleForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company / Role</th>
+            <th>Platform</th>
+            <th>Applied</th>
+            <th>Status</th>
+            <th>Type</th>
+            <th>Salary</th>
+            <th>Follow-up</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="empty">
+        <i class="fa-regular fa-folder-open"></i>
+        <h3>No applications yet</h3>
+        <p>Click "Add application" to start tracking. The $1,000 job won't meet you while you're sleeping! 🔥</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const GOAL = 20;
+let apps = JSON.parse(localStorage.getItem('favour_tracker_v2') || '[]');
+
+function save() {
+  try { localStorage.setItem('favour_tracker_v2', JSON.stringify(apps)); } catch(e) {}
+}
+
+function toggleForm() {
+  const f = document.getElementById('add-form');
+  f.classList.toggle('open');
+  if (f.classList.contains('open')) {
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('f-company').focus();
+  }
+}
+
+function addApp() {
+  const company = document.getElementById('f-company').value.trim();
+  const role = document.getElementById('f-role').value.trim();
+  if (!company || !role) { alert('Please enter company name and role.'); return; }
+  apps.unshift({
+    id: Date.now(),
+    company, role,
+    platform: document.getElementById('f-platform').value.trim(),
+    date: document.getElementById('f-date').value,
+    status: document.getElementById('f-status-new').value,
+    type: document.getElementById('f-type-new').value,
+    salary: document.getElementById('f-salary').value.trim(),
+    followup: document.getElementById('f-followup').value,
+    notes: document.getElementById('f-notes').value.trim(),
+  });
+  save();
+  ['f-company','f-role','f-platform','f-salary','f-notes','f-followup'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-status-new').value = 'applied';
+  document.getElementById('f-type-new').value = 'remote';
+  toggleForm();
+  render();
+}
+
+function deleteApp(id) {
+  if (!confirm('Delete this application?')) return;
+  apps = apps.filter(a => a.id !== id);
+  save(); render();
+}
+
+function updateStatus(id, val) {
+  const a = apps.find(a => a.id === id);
+  if (a) { a.status = val; save(); render(); }
+}
+
+function followupClass(date) {
+  if (!date) return '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(date);
+  const diff = Math.floor((d - today) / 86400000);
+  if (diff < 0) return 'followup-overdue';
+  if (diff <= 3) return 'followup-soon';
+  return '';
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('-');
+  if (parts.length !== 3) return d;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(parts[2])} ${months[parseInt(parts[1])-1]}`;
+}
+
+function render() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const fs = document.getElementById('f-status').value;
+  const ft = document.getElementById('f-type').value;
+
+  const filtered = apps.filter(a => {
+    const ms = !search || a.company.toLowerCase().includes(search) || a.role.toLowerCase().includes(search);
+    const mst = !fs || a.status === fs;
+    const mt = !ft || a.type === ft;
+    return ms && mst && mt;
+  });
+
+  const total = apps.length;
+  const interviews = apps.filter(a => a.status === 'interview').length;
+  const offers = apps.filter(a => a.status === 'offer').length;
+  const pending = apps.filter(a => a.status === 'pending' || a.status === 'applied').length;
+  const pct = Math.min(100, Math.round((total / GOAL) * 100));
+
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-interview').textContent = interviews;
+  document.getElementById('s-offer').textContent = offers;
+  document.getElementById('s-pending').textContent = pending;
+  document.getElementById('s-progress').style.width = pct + '%';
+  document.getElementById('s-progress-text').textContent = pct + '% of June goal';
+  document.getElementById('goal-chip').textContent = total + ' / ' + GOAL + ' applied';
+
+  const tbody = document.getElementById('tbody');
+  const empty = document.getElementById('empty');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const statusLabels = { pending:'Pending', applied:'Applied', interview:'Interview', offer:'Offer', rejected:'Rejected' };
+  const typeLabels = { remote:'Remote', hybrid:'Hybrid', onsite:'On-site' };
+
+  tbody.innerHTML = filtered.map(a => `
+    <tr>
+      <td>
+        <div class="company-name">${a.company}</div>
+        <div class="role-name">${a.role}</div>
+      </td>
+      <td class="platform-text">${a.platform || '—'}</td>
+      <td class="date-text">${formatDate(a.date)}</td>
+      <td>
+        <select class="status-select" onchange="updateStatus(${a.id}, this.value)">
+          ${['applied','pending','interview','offer','rejected'].map(s =>
+            `<option value="${s}" ${a.status===s?'selected':''}>${statusLabels[s]}</option>`
+          ).join('')}
+        </select>
+      </td>
+      <td><span class="badge badge-${a.type}">${typeLabels[a.type]||a.type}</span></td>
+      <td class="salary-text">${a.salary || '—'}</td>
+      <td class="date-text ${followupClass(a.followup)}">${formatDate(a.followup)}</td>
+      <td class="notes-text" title="${a.notes}">${a.notes || '—'}</td>
+      <td>
+        <button class="action-btn delete" onclick="deleteApp(${a.id})" title="Delete">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
